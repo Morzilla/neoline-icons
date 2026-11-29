@@ -16,7 +16,7 @@ sudo add-apt-repository ppa:mori-daniele/desktop-ng
 sudo apt install neoline-icons
 ```
 
-The same PPA has `breeze-ng`, `dolphin-ng`, `dialog-ng` and `neoline-icons` ([project page](https://launchpad.net/~mori-daniele/+archive/ubuntu/desktop-ng)).
+The same PPA has `breeze-ng`, `dolphin-ng`, `dialog-ng`, `neoline-icons`, `ng-recent` and `ng-fsevents` ([project page](https://launchpad.net/~mori-daniele/+archive/ubuntu/desktop-ng)).
 
 ![NeoLine White](preview/neoline-2-white.png)
 

@@ -50,7 +50,11 @@ and [Dolphin NG](https://github.com/Morzilla/dolphin-ng), and lets you choose th
 bash <(curl -fsSL https://raw.githubusercontent.com/Morzilla/breeze-ng/ng/ng/install-gui.sh)
 ```
 
-![The graphical installer: choosing the look and the icons](https://raw.githubusercontent.com/Morzilla/breeze-ng/ng/ng/screenshots/06-installer.png)
+<img src="https://raw.githubusercontent.com/Morzilla/breeze-ng/ng/ng/screenshots/installer-look.png" width="560" alt="The graphical installer: choosing the look and the icon variant">
+
+The icons are the tile **NeoLine icons** on its second page, and the variant (NeoLine White, NeoLine, NeoLine
+Yellow) is chosen on the third. What each page and each part does:
+[Breeze NG → The graphical installer](https://github.com/Morzilla/breeze-ng/blob/ng/NG.md#the-graphical-installer).
 
 Then pick one in System Settings › Colours & Themes › Icons, or `/usr/libexec/plasma-changeicons NeoLine-White`.
 To add an icon, put its path data in the `P` dictionary of the script and its name in `PLACES`, `MIMES` or

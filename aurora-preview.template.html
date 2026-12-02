@@ -1,0 +1,85 @@
+<title>Temi Icone Aurora</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a header with the two switches (tratto, vetro scuro o chiaro), then one Aurora board with the icons by context. */
+:root {
+  --bg: #f3f4f8; --fg: #232838; --muted: #5d6478; --line: #d9dce6; --chip: #ffffff; --accent: #5b6fe0; --on-accent: #ffffff;
+  --font: "Noto Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #16181e; --fg: #e4e7f0; --muted: #9aa1b5; --line: #2c303b; --chip: #1f222b; --accent: #8f9dff; --on-accent: #12141a; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #16181e; --fg: #e4e7f0; --muted: #9aa1b5; --line: #2c303b; --chip: #1f222b; --accent: #8f9dff; --on-accent: #12141a; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.5; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; margin: 0; opacity: .7; }
+p { margin: 0; color: var(--muted); max-width: 70ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.seg { display: inline-flex; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { font: inherit; font-size: .88rem; border: 0; background: none; color: var(--fg); padding: 6px 16px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#what { font-size: .9rem; }
+/* the board keeps Aurora's own colours in either page theme: it shows the desktop, not the page */
+.board { border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 22px; border: 1px solid var(--line); }
+.board.dark { background: radial-gradient(90% 50rem at 0% 0%, #3a5a86 0%, transparent 55%), radial-gradient(70% 40rem at 100% 0%, #5d4488 0%, transparent 50%), #22252d; color: #e6e9f2; }
+.board.light { background: radial-gradient(90% 50rem at 0% 0%, #cfe0fb 0%, transparent 55%), radial-gradient(70% 40rem at 100% 0%, #e2d6fb 0%, transparent 50%), #eef1f7; color: #2a3142; }
+.group { display: flex; flex-direction: column; gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+figure { margin: 0; padding: 10px 4px 7px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.dark figure { background: rgba(255,255,255,.05); }
+.light figure { background: rgba(255,255,255,.5); }
+figure svg { width: 36px; height: 36px; }
+figcaption { font-size: .62rem; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Temi Icone Aurora</h1>
+    <p>I tre set generati dai disegni di NeoLine: 525 icone ciascuno, più le simboliche. Scegli il tratto e il vetro su cui guardarlo.</p>
+  </header>
+  <div class="bar">
+    <div class="seg" id="style" role="group" aria-label="Tratto"></div>
+    <div class="seg" id="glass" role="group" aria-label="Vetro">
+      <button type="button" data-v="dark" aria-pressed="true">Aurora scuro</button>
+      <button type="button" data-v="light" aria-pressed="false">Aurora chiaro</button>
+    </div>
+  </div>
+  <p id="what"></p>
+  <div class="board dark" id="board"></div>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+const WHAT = {
+  Filo: "Filo: un tratto sottile, un solo dettaglio nella sfumatura di Aurora.",
+  Vetro: "Vetro: contorno e un velo della sfumatura nelle forme chiuse.",
+  Gemma: "Gemma: il corpo pieno nel colore del tipo, i dettagli in bianco sopra.",
+};
+const GROUPS = [["places", "Luoghi e dispositivi"], ["mimetypes", "Tipi di file"], ["apps", "Applicazioni"], ["actions", "Azioni (un colore in tutti e tre)"]];
+const board = document.getElementById("board"), styleBar = document.getElementById("style");
+let style = Object.keys(DATA)[0];
+function show() {
+  board.innerHTML = GROUPS.map(([key, title]) => {
+    const cells = DATA[style].filter(row => row[0] === key).map(row => `<figure title="${row[1]}">${row[2]}<figcaption>${row[1]}</figcaption></figure>`).join("");
+    return `<section class="group"><h2>${title}</h2><div class="grid">${cells}</div></section>`;
+  }).join("");
+  document.getElementById("what").textContent = WHAT[style];
+  for (const b of styleBar.children) b.setAttribute("aria-pressed", b.dataset.v === style);
+}
+for (const name of Object.keys(DATA)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.v = name; b.textContent = name;
+  b.addEventListener("click", () => { style = name; show(); });
+  styleBar.appendChild(b);
+}
+for (const b of document.getElementById("glass").children) {
+  b.addEventListener("click", () => {
+    board.className = "board " + b.dataset.v;
+    for (const o of document.getElementById("glass").children) o.setAttribute("aria-pressed", o === b);
+  });
+}
+show();
+</script>

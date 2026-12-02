@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Aurora icon themes: three renderings of NeoLine's drawings (make-icons.py) for Breeze NG Aurora.
+
+    ./make-aurora.py            # writes ./Aurora-Filo, ./Aurora-Vetro, ./Aurora-Gemma and installs them in
+                                # ~/.local/share/icons (nothing is applied)
+    ./make-aurora.py --sheet    # also aurora-preview.html, the three sets on one page
+
+Filo   one hairline (1.25 px), no fill; one detail of each drawing in Aurora's blue to violet
+Vetro  outline (1.5 px) and the closed shapes filled with a veil of the same gradient
+Gemma  the body of each drawing filled in the colour of its kind, the details in white on it
+
+The actions of tool bars are one colour in all three (they follow the colour scheme), as are the symbolic icons.
+"""
+import importlib.util
+import math
+import os
+import re
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("neoline", os.path.join(HERE, "make-icons.py"))
+N = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(N)
+
+HEAD = N.HEAD
+MONO = N.STYLE_MONO
+INK = 'stroke="currentColor" class="ColorScheme-Text"'
+AURORA = '<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ea8ff"/><stop offset="1" stop-color="#a98bff"/></linearGradient>'
+ROUND = 'stroke-linecap="round" stroke-linejoin="round"'
+
+# Gemma needs a body to fill: these drawings are open lines in NeoLine and get one here (body, details on it, details beside it)
+BODIES = {
+    "home": ("M12 4.3 4.5 10.6v7.9a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-7.9z", ["M10 19.5v-5h4v5"], []),
+    "trash": ("M6.5 7.5h11l-.8 11a2 2 0 0 1-2 1.9H9.3a2 2 0 0 1-2-1.9z", ["M10.5 11v5.5M13.5 11v5.5"],
+              ["M4.5 7.5h15M9.5 7.5V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2.3"]),
+    "trash-full": ("M6.5 7.5h11l-.8 11a2 2 0 0 1-2 1.9H9.3a2 2 0 0 1-2-1.9z", ["M9.5 11h5M9.5 13.8h5M10 16.5h4"],
+                   ["M4.5 7.5h15M9.5 7.5V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2.3"]),
+}
+
+
+# ---- the bounding box of a path, to tell the details that lie on a body from those beside it
+def _arc_points(x0, y0, rx, ry, phi, large, sweep, x1, y1):
+    if rx == 0 or ry == 0 or (x0 == x1 and y0 == y1):
+        return [(x1, y1)]
+    rx, ry = abs(rx), abs(ry)
+    c, s = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+    dx, dy = (x0 - x1) / 2, (y0 - y1) / 2
+    xp, yp = c * dx + s * dy, -s * dx + c * dy
+    lam = xp * xp / (rx * rx) + yp * yp / (ry * ry)
+    if lam > 1:
+        rx, ry = rx * math.sqrt(lam), ry * math.sqrt(lam)
+    num = max(0.0, rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp)
+    den = rx * rx * yp * yp + ry * ry * xp * xp
+    k = (math.sqrt(num / den) if den else 0.0) * (-1 if large == sweep else 1)
+    cxp, cyp = k * rx * yp / ry, -k * ry * xp / rx
+    cx, cy = c * cxp - s * cyp + (x0 + x1) / 2, s * cxp + c * cyp + (y0 + y1) / 2
+    a0 = math.atan2((yp - cyp) / ry, (xp - cxp) / rx)
+    a1 = math.atan2((-yp - cyp) / ry, (-xp - cxp) / rx)
+    da = a1 - a0
+    if sweep and da < 0:
+        da += 2 * math.pi
+    elif not sweep and da > 0:
+        da -= 2 * math.pi
+    points = []
+    for i in range(1, 13):
+        t = a0 + da * i / 12
+        points.append((cx + rx * math.cos(t) * c - ry * math.sin(t) * s, cy + rx * math.cos(t) * s + ry * math.sin(t) * c))
+    return points
+
+
+def bbox(d):
+    tokens = re.findall(r"[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?", d)
+    counts = {"m": 2, "l": 2, "h": 1, "v": 1, "c": 6, "s": 4, "q": 4, "t": 2, "a": 7}
+    xs, ys = [], []
+    x = y = sx = sy = 0.0
+    i, cmd = 0, None
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            cmd = tokens[i]
+            i += 1
+            if cmd in "Zz":
+                x, y = sx, sy
+                continue
+        if cmd is None:
+            break
+        n = counts[cmd.lower()]
+        try:
+            a = [float(t) for t in tokens[i:i + n]]
+        except ValueError:
+            break
+        if len(a) < n:
+            break
+        i += n
+        rel = cmd.islower()
+        low = cmd.lower()
+        if low == "h":
+            x = x + a[0] if rel else a[0]
+        elif low == "v":
+            y = y + a[0] if rel else a[0]
+        elif low == "a":
+            ex, ey = (x + a[5], y + a[6]) if rel else (a[5], a[6])
+            for px, py in _arc_points(x, y, a[0], a[1], a[2], int(a[3]), int(a[4]), ex, ey):
+                xs.append(px)
+                ys.append(py)
+            x, y = ex, ey
+        else:
+            for j in range(0, n, 2):
+                px, py = (x + a[j], y + a[j + 1]) if rel else (a[j], a[j + 1])
+                xs.append(px)
+                ys.append(py)
+            x, y = xs[-1], ys[-1]
+        xs.append(x)
+        ys.append(y)
+        if low == "m":
+            sx, sy = x, y
+            cmd = "l" if rel else "L"
+    if not xs:
+        return (0, 0, 0, 0)
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def closed(d):
+    return "z" in d.lower()
+
+
+def mix(colour, other, amount):
+    a = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(other[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(a[k] + (b[k] - a[k]) * amount) for k in range(3))
+
+
+# ---- the three renderings
+def mono(paths, width):
+    body = "".join(f'<path d="{N.soften(d)}" fill="none" {INK} stroke-width="{width}" {ROUND}/>' for d in paths)
+    return HEAD + MONO + body + "</svg>\n"
+
+
+def filo(paths, colour=None):
+    out = ""
+    for i, d in enumerate(paths):
+        accent = len(paths) > 1 and i == len(paths) - 1
+        out += f'<path d="{N.soften(d)}" fill="none" {"stroke=" + chr(34) + "url(#a)" + chr(34) if accent else INK} stroke-width="1.25" {ROUND}/>'
+    return HEAD + "<defs>" + AURORA + "</defs>" + MONO + out + "</svg>\n"
+
+
+def vetro(paths, colour=None):
+    out = ""
+    for i, d in enumerate(paths):
+        accent = len(paths) > 1 and i == len(paths) - 1
+        soft = N.soften(d)
+        if closed(d):
+            out += f'<path d="{soft}" fill="url(#a)" fill-opacity="0.26"/>'
+        out += f'<path d="{soft}" fill="none" {"stroke=" + chr(34) + "url(#a)" + chr(34) if accent else INK} stroke-width="1.5" {ROUND}/>'
+    return HEAD + "<defs>" + AURORA + "</defs>" + MONO + out + "</svg>\n"
+
+
+def gemma(paths, colour, name=None):
+    gid = "k" + colour[1:]
+    defs = f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{mix(colour, "#ffffff", 0.34)}"/><stop offset="1" stop-color="{colour}"/></linearGradient></defs>'
+    deep = mix(colour, "#000000", 0.06)
+
+    def body_of(d):
+        return f'<path d="{d}" fill="url(#{gid})"/><path d="{d}" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1" {ROUND}/>'
+
+    def on(d):
+        return f'<path d="{d}" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.5" {ROUND}/>'
+
+    def beside(d, fill):
+        return f'<path d="{d}" fill="{"url(#" + gid + ")" if fill else "none"}" stroke="{deep}" stroke-width="1.6" {ROUND}/>'
+
+    if name in BODIES:
+        body, inside, outside = BODIES[name]
+        return HEAD + defs + "".join(beside(d, False) for d in outside) + body_of(body) + "".join(on(d) for d in inside) + "</svg>\n"
+    boxes = [bbox(d) for d in paths]
+    areas = [(b[2] - b[0]) * (b[3] - b[1]) if closed(d) else 0 for d, b in zip(paths, boxes)]
+    best = max(range(len(paths)), key=lambda k: areas[k])
+    if areas[best] < 60:
+        # no body: lines in the colour of the kind, the small closed shapes filled
+        return HEAD + defs + "".join(beside(N.soften(d), closed(d)) for d in paths) + "</svg>\n"
+    b = boxes[best]
+    out = body_of(N.soften(paths[best]))
+    before = ""
+    for k, d in enumerate(paths):
+        if k == best:
+            continue
+        c = boxes[k]
+        inside = c[0] >= b[0] - 0.6 and c[1] >= b[1] - 0.6 and c[2] <= b[2] + 0.6 and c[3] <= b[3] + 0.6
+        if inside:
+            out += on(N.soften(d))
+        else:
+            before += beside(N.soften(d), closed(d))
+    return HEAD + defs + before + out + "</svg>\n"
+
+
+STYLES = {
+    "Aurora-Filo": (filo, 1.25, "One hairline, one detail in Aurora's blue to violet"),
+    "Aurora-Vetro": (vetro, 1.5, "Outlines with a veil of Aurora's gradient"),
+    "Aurora-Gemma": (gemma, 1.5, "Bodies filled in the colour of their kind"),
+}
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def build(theme):
+    render, width, comment = STYLES[theme]
+    out = os.path.join(HERE, theme)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    sheet = []
+
+    def draw(drawing, colour):
+        paths = N.P[drawing]
+        return gemma(paths, colour, drawing) if render is gemma else render(paths)
+
+    for name in N.ACTIONS:
+        text = mono(N.P[name], width)
+        write(os.path.join(out, "scalable", "actions", name + ".svg"), text)
+        sheet.append(("actions", name, text))
+    for name, (drawing, kind) in N.PLACES.items():
+        text = draw(drawing, N.KINDS[kind])
+        write(os.path.join(out, "scalable", "places", name + ".svg"), text)
+        sheet.append(("places", name, text))
+    for name, (drawing, kind) in N.MIMES.items():
+        text = draw(drawing, N.KINDS[kind])
+        write(os.path.join(out, "scalable", "mimetypes", name + ".svg"), text)
+        sheet.append(("mimetypes", name, text))
+    for name, (drawing, colour) in N.APPS.items():
+        glyph = "app-" + drawing if "app-" + drawing in N.P else drawing
+        text = draw(glyph, colour)
+        write(os.path.join(out, "scalable", "apps", name + ".svg"), text)
+        sheet.append(("apps", name, text))
+    for name, (paths, extra) in N.STATUS.items():
+        text = N.status_svg(paths, extra)
+        write(os.path.join(out, "scalable", "status", name + ".svg"), text)
+    for name in ("drive-harddisk", "drive-removable-media", "media-optical", "smartphone", "computer", "network-server"):
+        drawing, kind = N.PLACES[name]
+        write(os.path.join(out, "scalable", "devices", name + ".svg"), draw(drawing, N.KINDS[kind]))
+    cache = N.symbolic.load_cache()
+    for name, (context, layers) in N.SYMBOLIC.items():
+        text = N.symbolic.svg(layers, N.soften, cache, MONO)
+        if text is not None:
+            write(os.path.join(out, "symbolic", context, name + "-symbolic.svg"), text)
+    dirs = ["scalable/actions", "scalable/places", "scalable/mimetypes", "scalable/devices", "scalable/apps", "scalable/status",
+            "symbolic/actions", "symbolic/places", "symbolic/devices", "symbolic/status"]
+    contexts = {"actions": "Actions", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "apps": "Applications", "status": "Status"}
+    index = ["[Icon Theme]", "Name=" + theme.replace("-", " "), "Comment=" + comment + " (Breeze NG Aurora)",
+             "Inherits=" + ",".join(N.PORTABLE_INHERITS), "Example=folder", "FollowsColorScheme=true", "Directories=" + ",".join(dirs), ""]
+    for d in dirs:
+        index += [f"[{d}]", "Size=16" if d.startswith("symbolic/") else "Size=24", "Type=Scalable", "MinSize=8", "MaxSize=512",
+                  "Context=" + contexts[d.split("/")[1]], ""]
+    write(os.path.join(out, "index.theme"), "\n".join(index))
+    install = os.path.expanduser("~/.local/share/icons/" + theme)
+    if os.path.islink(install):
+        os.unlink(install)
+    elif os.path.isdir(install):
+        shutil.rmtree(install)
+    shutil.copytree(out, install)
+    print(f"{len(sheet)} icons -> {out} and {install}")
+    return sheet
+
+
+def main():
+    sheets = {theme: build(theme) for theme in STYLES}
+    if "--sheet" in sys.argv:
+        import json
+        data = {}
+        for theme, sheet in sheets.items():
+            # (inline in a page: without each drawing's own style block, which would set the ink for the whole page)
+            data[theme.split("-")[1]] = [[c, n, s.replace(MONO, "").replace(HEAD, '<svg viewBox="0 0 24 24">').strip()] for c, n, s in sheet]
+        with open(os.path.join(HERE, "aurora-preview.template.html")) as f:
+            page = f.read()
+        write(os.path.join(HERE, "aurora-preview.html"), page.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
+        print("aurora-preview.html written")
+
+
+if __name__ == "__main__":
+    main()

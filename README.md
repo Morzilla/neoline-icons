@@ -52,8 +52,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/Morzilla/breeze-ng/ng/ng/ins
 
 <img src="https://raw.githubusercontent.com/Morzilla/breeze-ng/ng/ng/screenshots/installer-look.png" width="560" alt="The graphical installer: choosing the look and the icon variant">
 
-The icons are the tile **NeoLine icons** on its second page, and the variant (NeoLine White, NeoLine, NeoLine
-Yellow) is chosen on the third. What each page and each part does:
+The icons are the tile **NeoLine icons** on its second page, and the theme (NeoLine White, NeoLine, NeoLine
+Yellow, or one of the three Aurora themes below) is chosen on the third. What each page and each part does:
 [Breeze NG → The graphical installer](https://github.com/Morzilla/breeze-ng/blob/ng/NG.md#the-graphical-installer).
 
 Then pick one in System Settings › Colours & Themes › Icons, or `/usr/libexec/plasma-changeicons NeoLine-White`.
@@ -71,8 +71,8 @@ The same drawings in three more themes, made to sit on the glass of
 
 ![Aurora Filo, Vetro and Gemma on dark and on light](preview/aurora-icons.png)
 
-525 icons each, with NeoLine's symbolic ones; the actions of tool bars are one colour in all three. They are new and
-not in the packages or in the installer yet. To try them:
+525 icons each, with NeoLine's symbolic ones; the actions of tool bars are one colour in all three. They are new: the
+installer of the NG desktop offers them beside the NeoLine variants; they are not in the packages yet. By hand:
 
 ```
 git clone https://github.com/Morzilla/neoline-icons

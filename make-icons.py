@@ -372,6 +372,61 @@ APPS = {
 # ---- the system tray: monochrome, like the rest of the panel; "dot" adds the unread mark in the accent colour
 PLANE = ["M21 4.5 3 11.5l5.5 2L10 19.5l3-3.5 4.5 3.5z", "M8.5 13.5 17 8l-7 7.5"]
 STATUS = {}
+
+# ---- the pages of System Settings (and a few system tools its sidebar shows): Breeze draws them in colour, which
+# stood apart from the rest of an outline or one-colour theme. Most are drawings the theme already has, under the
+# names System Settings asks for; the others are drawn here. (name: drawing, kind)
+P.update({
+    "pref-keyboard": symbolic.KEYBOARD, "pref-mouse": symbolic.MOUSE, "pref-touchpad": ["M4.5 5.5h15v13h-15z", "M4.5 14h15M12 14v4.5"],
+    "pref-bluetooth": symbolic.BLUETOOTH, "pref-wifi": symbolic.WIFI_DOT + [a for arcs in symbolic.WIFI_ARCS for a in arcs],
+    "pref-bell": symbolic.BELL, "pref-printer": symbolic.PRINTER, "pref-person": symbolic.PERSON, "pref-people": symbolic.PEOPLE,
+    "pref-lock": symbolic.LOCK, "pref-logout": symbolic.LOGOUT, "pref-session": symbolic.POWER, "pref-camera": symbolic.CAMERA,
+    "pref-accessibility": ["M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z", "M12 7.5h.01", "M7.5 10.5h9M12 10.5v4l-2.5 4M12 14.5l2.5 4"],
+    "pref-cursor": ["M6 4l12 7-5 1.5 3 5.5-2 1-3-5.5-4 3.5z"],
+    "pref-motion": ["M4 17c4 0 4-10 8-10s4 10 8 10", "M4 17h.01M20 17h.01"],
+    "pref-effects": ["M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z", "M18.5 16.5v3M17 18h3"],
+    "pref-gamepad": ["M7 8h10a4 4 0 0 1 4 4v2.5a2.5 2.5 0 0 1-4.6 1.4L15.5 14h-7l-.9 1.9A2.5 2.5 0 0 1 3 14.5V12a4 4 0 0 1 4-4z", "M7 11.5h3M8.5 10v3M15.5 11.5h.01M17.5 11.5h.01"],
+    "pref-shield": ["M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z", "M9 12l2.2 2.2L15.5 10"],
+    "pref-energy": ["M13 3.5 6 13.5h5l-1 7 7-10h-5z"],
+    "pref-windows": ["M3.5 4.5h12v9h-12z", "M8.5 10.5h12v9h-12z"],
+    "pref-shortcut": ["M3.5 7h17v10h-17z", "M7 10.5h.01M10.5 10.5h.01M14 10.5h.01M17 10.5h.01", "M9 13.5h6"],
+    "pref-tablet": ["M5.5 3.5h13v17h-13z", "M11 17.5h2"],
+    "pref-update": ["M12 4v10", "m8 10 4 4 4-4", "M5 19.5h14"],
+    "pref-spelling": ["M4 15l4-10 4 10M5.5 11.5h5", "m13 16 3 3 5-6"],
+})
+PREFS = {
+    "preferences-desktop-keyboard": ("pref-keyboard", "disk"), "input-keyboard": ("pref-keyboard", "disk"), "input-keyboard-virtual": ("pref-keyboard", "disk"),
+    "preferences-desktop-keyboard-shortcut": ("pref-shortcut", "disk"), "preferences-web-browser-shortcuts": ("pref-shortcut", "disk"),
+    "preferences-desktop-mouse": ("pref-mouse", "disk"), "preferences-desktop-touchpad": ("pref-touchpad", "disk"),
+    "preferences-desktop-tablet": ("pref-tablet", "disk"), "preferences-desktop-touchscreen": ("pref-tablet", "disk"),
+    "preferences-desktop-gaming": ("pref-gamepad", "disk"), "preferences-desktop-peripherals": ("removable", "disk"),
+    "preferences-desktop-thunderbolt": ("pref-energy", "disk"), "preferences-system-disks": ("drive", "disk"), "preferences-smart-status": ("drive", "disk"),
+    "preferences-devices-printer": ("pref-printer", "disk"), "camera-photo": ("pref-camera", "disk"), "media-optical-audio": ("optical", "disk"),
+    "preferences-desktop-sound": ("audio-speakers", "aud"), "preferences-desktop-multimedia": ("music", "aud"),
+    "preferences-desktop-display": ("desktop", "disk"), "preferences-desktop-display-randr": ("desktop", "disk"), "xorg": ("desktop", "disk"),
+    "preferences-desktop-accessibility": ("pref-accessibility", "web"),
+    "preferences-system-bluetooth": ("pref-bluetooth", "net"), "preferences-system-network": ("pref-wifi", "net"),
+    "preferences-system-network-connection": ("pref-wifi", "net"), "network-connect": ("pref-wifi", "net"), "network-wireless-hotspot": ("pref-wifi", "net"),
+    "preferences-system-network-proxy": ("server", "net"), "preferences-system-network-remote": ("network", "net"),
+    "preferences-online-accounts": ("public", "net"), "preferences-system-session-services": ("mail-send", "net"),
+    "preferences-desktop-wallpaper": ("pictures", "img"), "preferences-desktop-color": ("app-palette", "font"), "preferences-desktop-theme-global": ("app-palette", "font"),
+    "preferences-desktop-plasma-theme": ("app-brush", "font"), "preferences-desktop-theme-applications": ("app-brush", "font"),
+    "preferences-desktop-theme-windowdecorations": ("window-new", "font"), "preferences-desktop-font": ("file-font", "font"),
+    "preferences-desktop-font-installer": ("file-font", "font"), "preferences-desktop-icons": ("view-list-icons", "font"),
+    "preferences-desktop-cursors": ("pref-cursor", "font"), "preferences-desktop-animations": ("pref-motion", "font"),
+    "preferences-desktop-effects": ("pref-effects", "font"), "preferences-system-splash": ("pref-effects", "font"),
+    "preferences-desktop-default-applications": ("rating", "key"), "preferences-desktop-filetype-association": ("file", "dir"),
+    "preferences-desktop-notification-bell": ("pref-bell", "key"), "preferences-system-windows": ("pref-windows", "dir"),
+    "preferences-system-windows-actions": ("pref-windows", "dir"), "preferences-system-tabbox": ("view-split-left-right", "dir"),
+    "preferences-desktop-activities": ("view-grid", "dir"), "preferences-desktop-virtual": ("view-grid", "dir"),
+    "preferences-desktop": ("app-settings", "text"), "preferences-system": ("preferences-system", "text"), "preferences-desktop-feedback": ("app-bubble-lines", "text"),
+    "preferences-desktop-search": ("search", "text"), "preferences-desktop-baloo": ("search", "text"), "plasma-search": ("search", "text"), "krunner": ("search", "text"),
+    "preferences-desktop-locale": ("public", "web"), "preferences-system-time": ("recent", "text"), "tools-check-spelling": ("pref-spelling", "text"),
+    "preferences-desktop-user": ("pref-person", "dir"), "preferences-system-users": ("pref-people", "dir"), "preferences-desktop-user-password": ("pref-lock", "key"),
+    "preferences-security": ("pref-shield", "key"), "preferences-system-login": ("pref-logout", "text"), "system-log-out": ("pref-logout", "text"),
+    "preferences-system-power-management": ("pref-energy", "key"), "redshift-status-on": ("pref-energy", "key"),
+    "system-software-update": ("pref-update", "sheet"), "applications-all": ("view-grid", "dir"), "lighttable": ("pictures", "img"), "ktip": ("help-about", "key"),
+}
 for prefix in ("org.telegram.desktop", "telegram", "snap.telegram.desktop."):
     for state, extra in (("", None), ("attention", "dot"), ("mute", "slash")):
         if prefix == "telegram":
@@ -571,6 +626,9 @@ def build(theme):
         glyph = P.get("app-" + drawing) or P[drawing]
         write(os.path.join(OUT, "scalable", "apps", name + ".svg"), svg(glyph, colour))
         sheet.append(("apps", name, svg(glyph, colour)))
+    for name, (drawing, kind) in PREFS.items():
+        write(os.path.join(OUT, "scalable", "preferences", name + ".svg"), svg(P[drawing], C[kind]))
+        sheet.append(("preferences", name, svg(P[drawing], C[kind])))
     for name, (paths, extra) in STATUS.items():
         write(os.path.join(OUT, "scalable", "status", name + ".svg"), status_svg(paths, extra))
         sheet.append(("status", name, status_svg(paths, extra).replace("currentColor", "#dfdfdf", 2)))
@@ -589,13 +647,13 @@ def build(theme):
         sheet.append(("symbolic", name + "-symbolic", text.replace("currentColor", "#dfdfdf")))
     if missing:
         print(f"{missing} symbolic icons not written: run ./make-icons.py --symbolic (needs inkscape)")
-    dirs = ["scalable/actions", "scalable/places", "scalable/mimetypes", "scalable/devices", "scalable/apps", "scalable/status",
+    dirs = ["scalable/actions", "scalable/places", "scalable/mimetypes", "scalable/devices", "scalable/apps", "scalable/preferences", "scalable/status",
             "symbolic/actions", "symbolic/places", "symbolic/devices", "symbolic/status"]
     index = ["[Icon Theme]", "Name=" + theme.replace("-", " "), "Comment=Outline icons in the style of the Dolphin NG cards",
              "Inherits=" + ",".join(PORTABLE_INHERITS), "Example=folder", "FollowsColorScheme=true",
              "Directories=" + ",".join(dirs), ""]
     for d in dirs:
-        index += [f"[{d}]", "Size=16" if d.startswith("symbolic/") else "Size=24", "Type=Scalable", "MinSize=8", "MaxSize=512", "Context=" + {"mimetypes": "MimeTypes", "apps": "Applications"}.get(d.split("/")[1], d.split("/")[1].capitalize()), ""]
+        index += [f"[{d}]", "Size=16" if d.startswith("symbolic/") else "Size=24", "Type=Scalable", "MinSize=8", "MaxSize=512", "Context=" + {"mimetypes": "MimeTypes", "apps": "Applications", "preferences": "Applications"}.get(d.split("/")[1], d.split("/")[1].capitalize()), ""]
     write(os.path.join(OUT, "index.theme"), "\n".join(index))
 
     if os.path.islink(INSTALL) or os.path.isdir(INSTALL):

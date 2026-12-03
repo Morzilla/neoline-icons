@@ -35,6 +35,9 @@ It has the **symbolic** icons too, the small monochrome ones that panels, bars a
 brightness, notifications, window buttons, and a symbolic twin of every action and place): 336 of them, so the
 theme also works outside Plasma, on niri, Sway, GNOME and the like.
 
+It draws the pages of System Settings too (75 names: keyboard, mouse, display, sound, network, Bluetooth, colours,
+fonts, windows, users, energy…), so that its sidebar is in the theme's own style instead of Breeze's coloured icons.
+
 Everything it does not draw is inherited from Breeze Dark, or from Adwaita where Breeze is not installed.
 
 ```

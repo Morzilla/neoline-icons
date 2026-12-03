@@ -355,6 +355,10 @@ def build(theme):
         text = draw(glyph, colour)
         write(os.path.join(out, "scalable", "apps", name + ".svg"), text)
         sheet.append(("apps", name, text))
+    for name, (drawing, kind) in N.PREFS.items():
+        text = draw(drawing, N.KINDS[kind])
+        write(os.path.join(out, "scalable", "preferences", name + ".svg"), text)
+        sheet.append(("preferences", name, text))
     for name, (paths, extra) in N.STATUS.items():
         text = N.status_svg(paths, extra)
         write(os.path.join(out, "scalable", "status", name + ".svg"), text)
@@ -366,9 +370,9 @@ def build(theme):
         text = N.symbolic.svg(layers, N.soften, cache, MONO)
         if text is not None:
             write(os.path.join(out, "symbolic", context, name + "-symbolic.svg"), text)
-    dirs = ["scalable/actions", "scalable/places", "scalable/mimetypes", "scalable/devices", "scalable/apps", "scalable/status",
+    dirs = ["scalable/actions", "scalable/places", "scalable/mimetypes", "scalable/devices", "scalable/apps", "scalable/preferences", "scalable/status",
             "symbolic/actions", "symbolic/places", "symbolic/devices", "symbolic/status"]
-    contexts = {"actions": "Actions", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "apps": "Applications", "status": "Status"}
+    contexts = {"actions": "Actions", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "apps": "Applications", "preferences": "Applications", "status": "Status"}
     index = ["[Icon Theme]", "Name=" + theme.replace("-", " "), "Comment=" + comment + " (Breeze NG Aurora)",
              "Inherits=" + ",".join(N.PORTABLE_INHERITS), "Example=folder", "FollowsColorScheme=true", "Directories=" + ",".join(dirs), ""]
     for d in dirs:

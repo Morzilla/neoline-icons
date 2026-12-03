@@ -4,7 +4,7 @@ Comment=Outlines with a veil of Aurora's gradient (Breeze NG Aurora)
 Inherits=breeze-dark,breeze,Adwaita,hicolor
 Example=folder
 FollowsColorScheme=true
-Directories=scalable/actions,scalable/places,scalable/mimetypes,scalable/devices,scalable/apps,scalable/status,symbolic/actions,symbolic/places,symbolic/devices,symbolic/status
+Directories=scalable/actions,scalable/places,scalable/mimetypes,scalable/devices,scalable/apps,scalable/preferences,scalable/status,symbolic/actions,symbolic/places,symbolic/devices,symbolic/status
 
 [scalable/actions]
 Size=24
@@ -35,6 +35,13 @@ MaxSize=512
 Context=Devices
 
 [scalable/apps]
+Size=24
+Type=Scalable
+MinSize=8
+MaxSize=512
+Context=Applications
+
+[scalable/preferences]
 Size=24
 Type=Scalable
 MinSize=8

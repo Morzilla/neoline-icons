@@ -8,6 +8,8 @@
 Filo   one hairline (1.25 px), no fill; one detail of each drawing in Aurora's blue to violet
 Vetro  outline (1.5 px) and the closed shapes filled with a veil of the same gradient
 Gemma  the body of each drawing filled in the colour of its kind, the details in white on it
+Pieno  one colour, filled: the body of each drawing a solid shape, its details cut out of it
+Velo   one colour in two strengths: the body a veil of it, the details in the full colour over it
 
 The actions of tool bars are one colour in all three (they follow the colour scheme), as are the symbolic icons.
 """
@@ -34,6 +36,8 @@ BODIES = {
     "home": ("M12 4.3 4.5 10.6v7.9a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-7.9z", ["M10 19.5v-5h4v5"], []),
     "trash": ("M6.5 7.5h11l-.8 11a2 2 0 0 1-2 1.9H9.3a2 2 0 0 1-2-1.9z", ["M10.5 11v5.5M13.5 11v5.5"],
               ["M4.5 7.5h15M9.5 7.5V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2.3"]),
+    # (the lens of the magnifier is a ring, not a disc)
+    "search": ("M10.5 3.5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z", ["M10.5 6.4a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2z"], ["m15.6 15.6 4.4 4.4"]),
     "trash-full": ("M6.5 7.5h11l-.8 11a2 2 0 0 1-2 1.9H9.3a2 2 0 0 1-2-1.9z", ["M9.5 11h5M9.5 13.8h5M10 16.5h4"],
                    ["M4.5 7.5h15M9.5 7.5V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2.3"]),
 }
@@ -193,10 +197,81 @@ def gemma(paths, colour, name=None):
     return HEAD + defs + before + out + "</svg>\n"
 
 
+# ---- the two filled renderings in one colour (they follow the colour scheme, as the actions do)
+_mask = 0
+
+
+def _parts(paths, name):
+    """The body of a drawing, its details that lie on the body and those beside it (soft paths)."""
+    if name in BODIES:
+        body, inside, outside = BODIES[name]
+        # (a closed detail given by hand is cut out whole)
+        return body, [(d, closed(d), 1 if closed(d) else 0) for d in inside], [(d, closed(d)) for d in outside]
+    boxes = [bbox(d) for d in paths]
+    areas = [(b[2] - b[0]) * (b[3] - b[1]) if closed(d) else 0 for d, b in zip(paths, boxes)]
+    best = max(range(len(paths)), key=lambda k: areas[k])
+    if areas[best] < 60:
+        return None, [], [(N.soften(d), closed(d)) for d in paths]
+    b = boxes[best]
+    inside, outside = [], []
+    for k, d in enumerate(paths):
+        if k == best:
+            continue
+        c = boxes[k]
+        if c[0] >= b[0] - 0.6 and c[1] >= b[1] - 0.6 and c[2] <= b[2] + 0.6 and c[3] <= b[3] + 0.6:
+            inside.append((N.soften(d), closed(d), (c[2] - c[0]) * (c[3] - c[1])))
+        else:
+            outside.append((N.soften(d), closed(d)))
+    return N.soften(paths[best]), inside, outside
+
+
+def _beside(outside, width):
+    # what lies beside the body, or a drawing without one: bold lines, the closed shapes filled
+    return "".join(f'<path d="{d}" fill="{"currentColor" if shut else "none"}" {INK} stroke-width="{width}" {ROUND}/>' for d, shut in outside)
+
+
+def pieno(paths, colour=None, name=None):
+    global _mask
+    body, inside, outside = _parts(paths, name)
+    if body is None:
+        return HEAD + MONO + _beside(outside, 2.0) + "</svg>\n"
+    _mask += 1
+    mid = "m%d" % _mask
+    cuts = ""
+    for d, shut, area in inside:
+        # a small closed detail (a sun, a dot) is cut out whole; anything else as a line
+        if shut and 0 < area < 30:
+            cuts += f'<path d="{d}" fill="#000"/>'
+        else:
+            cuts += f'<path d="{d}" fill="none" stroke="#000" stroke-width="1.5" {ROUND}/>'
+    mask = f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="{body}" fill="#fff" stroke="#fff" stroke-width="1" {ROUND}/>{cuts}</mask>'
+    return (HEAD + "<defs>" + mask + "</defs>" + MONO + _beside(outside, 1.9)
+            + f'<rect x="0" y="0" width="24" height="24" fill="currentColor" class="ColorScheme-Text" mask="url(#{mid})"/>' + "</svg>\n")
+
+
+def velo(paths, colour=None, name=None):
+    if name in BODIES and any(closed(d) for d in BODIES[name][1]):
+        return pieno(paths, colour, name) # (a body with a hole given by hand, the magnifier's ring: a veil with a full disc in it read inside out)
+    body, inside, outside = _parts(paths, name)
+    if body is None:
+        return HEAD + MONO + _beside(outside, 2.0) + "</svg>\n"
+    # (a body without details would be a faint blot: full then, as the star and the cloud of the mockup)
+    strength = "0.4" if inside else "1"
+    out = f'<path d="{body}" fill="currentColor" fill-opacity="{strength}" stroke="currentColor" stroke-opacity="{strength}" stroke-width="1" class="ColorScheme-Text" {ROUND}/>'
+    for d, shut, area in inside:
+        if shut and 0 < area < 30:
+            out += f'<path d="{d}" fill="currentColor" class="ColorScheme-Text"/>'
+        else:
+            out += f'<path d="{d}" fill="none" {INK} stroke-width="1.5" {ROUND}/>'
+    return HEAD + MONO + _beside(outside, 1.9) + out + "</svg>\n"
+
+
 STYLES = {
     "Aurora-Filo": (filo, 1.25, "One hairline, one detail in Aurora's blue to violet"),
     "Aurora-Vetro": (vetro, 1.5, "Outlines with a veil of Aurora's gradient"),
     "Aurora-Gemma": (gemma, 1.5, "Bodies filled in the colour of their kind"),
+    "Aurora-Pieno": (pieno, 1.9, "One colour, filled: solid shapes with their details cut out"),
+    "Aurora-Velo": (velo, 1.9, "One colour in two strengths: a veil for the body, the details over it"),
 }
 
 
@@ -215,10 +290,13 @@ def build(theme):
 
     def draw(drawing, colour):
         paths = N.P[drawing]
+        if render in (pieno, velo):
+            return render(paths, None, drawing)
         return gemma(paths, colour, drawing) if render is gemma else render(paths)
 
     for name in N.ACTIONS:
-        text = mono(N.P[name], width)
+        # (the filled themes fill their actions too: one kind of icon everywhere)
+        text = render(N.P[name], None, name) if render in (pieno, velo) else mono(N.P[name], width)
         write(os.path.join(out, "scalable", "actions", name + ".svg"), text)
         sheet.append(("actions", name, text))
     for name, (drawing, kind) in N.PLACES.items():

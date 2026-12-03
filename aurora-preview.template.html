@@ -38,7 +38,7 @@ figcaption { font-size: .62rem; opacity: .65; white-space: nowrap; overflow: hid
 <div class="wrap">
   <header>
     <h1>Temi Icone Aurora</h1>
-    <p>I tre set generati dai disegni di NeoLine: 525 icone ciascuno, più le simboliche. Scegli il tratto e il vetro su cui guardarlo.</p>
+    <p>I cinque set generati dai disegni di NeoLine: 525 icone ciascuno, più le simboliche. Scegli il tratto e il vetro su cui guardarlo.</p>
   </header>
   <div class="bar">
     <div class="seg" id="style" role="group" aria-label="Tratto"></div>
@@ -57,8 +57,10 @@ const WHAT = {
   Filo: "Filo: un tratto sottile, un solo dettaglio nella sfumatura di Aurora.",
   Vetro: "Vetro: contorno e un velo della sfumatura nelle forme chiuse.",
   Gemma: "Gemma: il corpo pieno nel colore del tipo, i dettagli in bianco sopra.",
+  Pieno: "Pieno: un solo colore, forme piene con i dettagli scavati.",
+  Velo: "Velo: un solo colore a due intensità, il corpo come velo e i dettagli pieni sopra.",
 };
-const GROUPS = [["places", "Luoghi e dispositivi"], ["mimetypes", "Tipi di file"], ["apps", "Applicazioni"], ["actions", "Azioni (un colore in tutti e tre)"]];
+const GROUPS = [["places", "Luoghi e dispositivi"], ["mimetypes", "Tipi di file"], ["apps", "Applicazioni"], ["actions", "Azioni"]];
 const board = document.getElementById("board"), styleBar = document.getElementById("style");
 let style = Object.keys(DATA)[0];
 function show() {

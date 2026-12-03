@@ -17,8 +17,8 @@ make-icons.py               the coloured icons: the palette of kinds, the drawin
 symbolic.py                 the monochrome (symbolic) icons for panels, bars and GTK applications
 symbolic-paths.json         their path data
 NeoLine/, NeoLine-White/, NeoLine-Yellow/   generated themes (do not edit by hand)
-make-aurora.py              the Aurora themes: three renderings (Filo, Vetro, Gemma) of the drawings of make-icons.py
-Aurora-Filo/, Aurora-Vetro/, Aurora-Gemma/  generated themes (do not edit by hand)
+make-aurora.py              the Aurora themes: five renderings (Filo, Vetro, Gemma, Pieno, Velo) of the drawings of make-icons.py
+Aurora-Filo/, Aurora-Vetro/, Aurora-Gemma/, Aurora-Pieno/, Aurora-Velo/  generated themes (do not edit by hand)
 aurora-preview.template.html   the page that --sheet fills with every icon (aurora-preview.html)
 preview/                    pictures for the README
 packaging/neoline-icons.spec   the Fedora package (COPR morzilla/desktop-ng)

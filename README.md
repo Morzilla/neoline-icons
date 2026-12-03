@@ -62,21 +62,26 @@ the actions list, and run the script again. Licence: MIT (see LICENSE). Drawn wi
 
 ## Aurora icons (new)
 
-The same drawings in three more themes, made to sit on the glass of
+The same drawings in five more themes, made to sit on the glass of
 [Breeze NG](https://github.com/Morzilla/breeze-ng)'s Aurora look, on dark and on light:
 
 - **Aurora Filo** – one hairline (1.25 px), no fill, one detail of each icon in Aurora's blue to violet
 - **Aurora Vetro** – a 1.5 px outline, the closed shapes filled with a veil of the same gradient
 - **Aurora Gemma** – the body of each icon filled in the colour of its kind, the details in white on it
+- **Aurora Pieno** – one colour, filled: solid shapes with their details cut out, as the glyph packs of phone launchers
+- **Aurora Velo** – the same in two strengths of the one colour: the body a veil, the details in full over it
 
 ![Aurora Filo, Vetro and Gemma on dark and on light](preview/aurora-icons.png)
 
-525 icons each, with NeoLine's symbolic ones; the actions of tool bars are one colour in all three. They are new: the
+![Aurora Pieno and Velo on dark and on light](preview/aurora-icons-filled.png)
+
+525 icons each, with NeoLine's symbolic ones. The actions of tool bars are one colour in all of them; Pieno and Velo
+are one colour throughout and follow the colour scheme, and fill their actions too. They are new: the
 installer of the NG desktop offers them beside the NeoLine variants; they are not in the packages yet. By hand:
 
 ```
 git clone https://github.com/Morzilla/neoline-icons
-cp -r neoline-icons/Aurora-Filo neoline-icons/Aurora-Vetro neoline-icons/Aurora-Gemma ~/.local/share/icons/
+cp -r neoline-icons/Aurora-* ~/.local/share/icons/
 ```
 
 Then pick one in System Settings › Colours & Themes › Icons, or `/usr/libexec/plasma-changeicons Aurora-Filo`.

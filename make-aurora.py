@@ -3,7 +3,8 @@
 
     ./make-aurora.py            # writes ./Aurora-Filo, ./Aurora-Vetro, ./Aurora-Gemma and installs them in
                                 # ~/.local/share/icons (nothing is applied)
-    ./make-aurora.py --sheet    # also aurora-preview.html, the three sets on one page
+    ./make-aurora.py --sheet    # also aurora-preview.html, the sets on one page
+    ./make-aurora.py --accent   # Pieno and Velo, the one-colour themes, with a tinge of the accent colour
 
 Filo   one hairline (1.25 px), no fill; one detail of each drawing in Aurora's blue to violet
 Vetro  outline (1.5 px) and the closed shapes filled with a veil of the same gradient
@@ -309,6 +310,22 @@ def velo(paths, colour=None, name=None):
             + f'<rect x="0" y="0" width="24" height="24" fill="currentColor" class="ColorScheme-Text" mask="url(#{mid})"/>' + veil + "</svg>\n")
 
 
+# --accent: the one-colour themes take a tinge of the scheme's accent. An icon theme has no colours to mix: every
+# shape in the text colour is drawn once more over itself in the highlight colour, at a third of its strength, which
+# reads as the text colour tinged by the accent (and follows a new accent as it follows a new scheme).
+ACCENT = "--accent" in sys.argv
+MONO_ACCENT = MONO.replace("</style>", " .ColorScheme-Highlight { color:#6ea8ff; }</style>")
+
+
+def tinge(text):
+    # (the copies in one group: tinged one by one, two shapes that overlap, a note's stem and its head, were tinged twice there)
+    shapes = re.findall(r'<(?:path|rect)\b[^>]*class="ColorScheme-Text"[^>]*/>', text)
+    if not shapes:
+        return text
+    copies = "".join(shape.replace('class="ColorScheme-Text"', 'class="ColorScheme-Highlight"') for shape in shapes)
+    return text.replace("</svg>", f'<g opacity="0.35">{copies}</g></svg>').replace(MONO, MONO_ACCENT)
+
+
 STYLES = {
     "Aurora-Filo": (filo, 1.25, "One hairline, one detail in Aurora's blue to violet"),
     "Aurora-Vetro": (vetro, 1.5, "Outlines with a veil of Aurora's gradient"),
@@ -334,12 +351,14 @@ def build(theme):
     def draw(drawing, colour):
         paths = N.P[drawing]
         if render in (pieno, velo):
-            return render(paths, None, drawing)
+            return tinge(render(paths, None, drawing)) if ACCENT else render(paths, None, drawing)
         return gemma(paths, colour, drawing) if render is gemma else render(paths)
 
     for name in N.ACTIONS:
         # (the filled themes fill their actions too: one kind of icon everywhere)
         text = render(N.P[name], None, name) if render in (pieno, velo) else mono(N.P[name], width)
+        if ACCENT and render in (pieno, velo):
+            text = tinge(text)
         write(os.path.join(out, "scalable", "actions", name + ".svg"), text)
         sheet.append(("actions", name, text))
     for name, (drawing, kind) in N.PLACES.items():

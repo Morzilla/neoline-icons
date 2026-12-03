@@ -324,7 +324,7 @@ APPS = {
     "brave-browser": ("brave", "#f0623a"), "brave": ("brave", "#f0623a"), "brave-desktop": ("brave", "#f0623a"), "com.brave.Browser": ("brave", "#f0623a"),
     "google-chrome": ("chrome", "#e8b53a"), "com.google.Chrome": ("chrome", "#e8b53a"), "chromium": ("chrome", "#4a8fe0"), "chromium-browser": ("chrome", "#4a8fe0"),
     "org.chromium.Chromium": ("chrome", "#4a8fe0"), "vivaldi": ("chrome", "#e0524a"), "microsoft-edge": ("chrome", "#3fb0c9"), "internet-web-browser": ("chrome", "#4a8fe0"),
-    "system-file-manager": ("files", "#4f93d9"), "org.kde.dolphin": ("files", "#4f93d9"), "dolphin": ("files", "#4f93d9"), "org.gnome.Nautilus": ("files", "#4f93d9"),
+    "system-file-manager": ("files", "#4f93d9"), "org.kde.dolphin": ("files", "#4f93d9"), "dolphin": ("files", "#4f93d9"), "dolphin-ng": ("files", "#4f93d9"), "dolphinng": ("files", "#4f93d9"), "org.kde.dolphin-ng": ("files", "#4f93d9"), "org.gnome.Nautilus": ("files", "#4f93d9"),
     "utilities-terminal": ("terminal", "#9aa3ad"), "org.kde.konsole": ("terminal", "#9aa3ad"), "konsole": ("terminal", "#9aa3ad"), "org.kde.yakuake": ("terminal", "#9aa3ad"),
     "yakuake": ("terminal", "#9aa3ad"), "Alacritty": ("terminal", "#e0803a"), "kitty": ("terminal", "#b08a5a"),
     "kate": ("editor", "#4a8fe0"), "org.kde.kate": ("editor", "#4a8fe0"), "kwrite": ("editor", "#5aa8d9"), "org.kde.kwrite": ("editor", "#5aa8d9"),

@@ -9,7 +9,7 @@ Filo   one hairline (1.25 px), no fill; one detail of each drawing in Aurora's b
 Vetro  outline (1.5 px) and the closed shapes filled with a veil of the same gradient
 Gemma  the body of each drawing filled in the colour of its kind, the details in white on it
 Pieno  one colour, filled: the body of each drawing a solid shape, its details cut out of it
-Velo   one colour in two strengths: the body a veil of it, the details in the full colour over it
+Velo   one colour in two strengths: the body in the full colour, the details a veil of it
 
 The actions of tool bars are one colour in all three (they follow the colour scheme), as are the symbolic icons.
 """
@@ -250,20 +250,30 @@ def pieno(paths, colour=None, name=None):
 
 
 def velo(paths, colour=None, name=None):
+    """The body in the full colour, the details a veil of it (2026-12-03, asked for: it was the other way round, a
+    veiled body under full details, and the body read as greyed out). The details are cut out of the body, as in
+    Pieno, and laid again at 40 %."""
+    global _mask
     if name in BODIES and any(closed(d) for d in BODIES[name][1]):
-        return pieno(paths, colour, name) # (a body with a hole given by hand, the magnifier's ring: a veil with a full disc in it read inside out)
+        return pieno(paths, colour, name) # (a body with a hole given by hand, the magnifier's ring: the hole stays a hole)
     body, inside, outside = _parts(paths, name)
     if body is None:
         return HEAD + MONO + _beside(outside, 2.0) + "</svg>\n"
-    # (a body without details would be a faint blot: full then, as the star and the cloud of the mockup)
-    strength = "0.4" if inside else "1"
-    out = f'<path d="{body}" fill="currentColor" fill-opacity="{strength}" stroke="currentColor" stroke-opacity="{strength}" stroke-width="1" class="ColorScheme-Text" {ROUND}/>'
+    if not inside:
+        return pieno(paths, colour, name)
+    _mask += 1
+    mid = "m%d" % _mask
+    cuts = veil = ""
     for d, shut, area in inside:
         if shut and 0 < area < 30:
-            out += f'<path d="{d}" fill="currentColor" class="ColorScheme-Text"/>'
+            cuts += f'<path d="{d}" fill="#000"/>'
+            veil += f'<path d="{d}" fill="currentColor" fill-opacity="0.4" class="ColorScheme-Text"/>'
         else:
-            out += f'<path d="{d}" fill="none" {INK} stroke-width="1.5" {ROUND}/>'
-    return HEAD + MONO + _beside(outside, 1.9) + out + "</svg>\n"
+            cuts += f'<path d="{d}" fill="none" stroke="#000" stroke-width="1.5" {ROUND}/>'
+            veil += f'<path d="{d}" fill="none" {INK} stroke-opacity="0.4" stroke-width="1.5" {ROUND}/>'
+    mask = f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="{body}" fill="#fff" stroke="#fff" stroke-width="1" {ROUND}/>{cuts}</mask>'
+    return (HEAD + "<defs>" + mask + "</defs>" + MONO + _beside(outside, 1.9)
+            + f'<rect x="0" y="0" width="24" height="24" fill="currentColor" class="ColorScheme-Text" mask="url(#{mid})"/>' + veil + "</svg>\n")
 
 
 STYLES = {
@@ -271,7 +281,7 @@ STYLES = {
     "Aurora-Vetro": (vetro, 1.5, "Outlines with a veil of Aurora's gradient"),
     "Aurora-Gemma": (gemma, 1.5, "Bodies filled in the colour of their kind"),
     "Aurora-Pieno": (pieno, 1.9, "One colour, filled: solid shapes with their details cut out"),
-    "Aurora-Velo": (velo, 1.9, "One colour in two strengths: a veil for the body, the details over it"),
+    "Aurora-Velo": (velo, 1.9, "One colour in two strengths: a full body, its details a veil"),
 }
 
 

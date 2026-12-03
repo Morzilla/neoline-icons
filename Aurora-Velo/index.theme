@@ -1,6 +1,6 @@
 [Icon Theme]
 Name=Aurora Velo
-Comment=One colour in two strengths: a veil for the body, the details over it (Breeze NG Aurora)
+Comment=One colour in two strengths: a full body, its details a veil (Breeze NG Aurora)
 Inherits=breeze-dark,breeze,Adwaita,hicolor
 Example=folder
 FollowsColorScheme=true

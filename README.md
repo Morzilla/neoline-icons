@@ -69,7 +69,7 @@ The same drawings in five more themes, made to sit on the glass of
 - **Aurora Vetro** – a 1.5 px outline, the closed shapes filled with a veil of the same gradient
 - **Aurora Gemma** – the body of each icon filled in the colour of its kind, the details in white on it
 - **Aurora Pieno** – one colour, filled: solid shapes with their details cut out, as the glyph packs of phone launchers
-- **Aurora Velo** – the same in two strengths of the one colour: the body a veil, the details in full over it
+- **Aurora Velo** – the same in two strengths of the one colour: the body in full, its details a veil
 
 ![Aurora Filo, Vetro and Gemma on dark and on light](preview/aurora-icons.png)
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      9b05bf210597623879db746fc29501c41ac01365
+%global commit      4631bb831ed542eef8cb65350d6feb2aaf105197
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202611201654
+%global snapdate    202612032106
 
 Name:           neoline-icons
 Version:        1.0^%{snapdate}git%{shortcommit}
@@ -50,6 +50,10 @@ done
 %{_datadir}/icons/Aurora-Velo
 
 %changelog
+* Thu Dec 03 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612032106git4631bb8-1
+- The five Aurora themes (Filo, Vetro, Gemma, Pieno, Velo) beside NeoLine
+- System Settings' icons; an icon for Dolphin NG
+
 * Fri Nov 20 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202611201654git9b05bf2-1
 - Icons for Dolphin NG's bar: groups, search, tab close, copy to every folder, pin
 

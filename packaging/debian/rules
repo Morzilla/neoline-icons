@@ -7,7 +7,7 @@
 override_dh_auto_build:
 
 override_dh_auto_install:
-	for theme in NeoLine NeoLine-White NeoLine-Yellow; do \
+	for theme in NeoLine NeoLine-White NeoLine-Yellow Aurora-Filo Aurora-Vetro Aurora-Gemma Aurora-Pieno Aurora-Velo; do \
 	    mkdir -p debian/neoline-icons/usr/share/icons; \
 	    cp -a $$theme debian/neoline-icons/usr/share/icons/; \
 	    sed -i 's/^Inherits=.*/Inherits=breeze-dark,breeze,Adwaita,hicolor/' debian/neoline-icons/usr/share/icons/$$theme/index.theme; \

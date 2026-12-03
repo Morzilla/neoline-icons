@@ -19,6 +19,10 @@ stroke. Actions follow the colour scheme; places and file types are drawn in
 the colour of their kind. It comes in three variants (NeoLine, NeoLine White,
 NeoLine Yellow) and inherits Breeze for every icon it does not draw.
 
+The package also holds the five Aurora themes made from the same drawings for
+Breeze NG's Aurora look: Filo (a hairline), Vetro (outlines with a veil), Gemma
+(bodies in the colour of their kind), Pieno and Velo (one colour, filled).
+
 %prep
 %autosetup -n neoline-icons-%{commit}
 
@@ -27,7 +31,7 @@ NeoLine Yellow) and inherits Breeze for every icon it does not draw.
 
 %install
 mkdir -p %{buildroot}%{_datadir}/icons
-for theme in NeoLine NeoLine-White NeoLine-Yellow; do
+for theme in NeoLine NeoLine-White NeoLine-Yellow Aurora-Filo Aurora-Vetro Aurora-Gemma Aurora-Pieno Aurora-Velo; do
     cp -a $theme %{buildroot}%{_datadir}/icons/
     # fall back on the Breeze themes every system has
     sed -i 's/^Inherits=.*/Inherits=breeze-dark,breeze,Adwaita,hicolor/' %{buildroot}%{_datadir}/icons/$theme/index.theme
@@ -39,6 +43,11 @@ done
 %{_datadir}/icons/NeoLine
 %{_datadir}/icons/NeoLine-White
 %{_datadir}/icons/NeoLine-Yellow
+%{_datadir}/icons/Aurora-Filo
+%{_datadir}/icons/Aurora-Vetro
+%{_datadir}/icons/Aurora-Gemma
+%{_datadir}/icons/Aurora-Pieno
+%{_datadir}/icons/Aurora-Velo
 
 %changelog
 * Fri Nov 20 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202611201654git9b05bf2-1

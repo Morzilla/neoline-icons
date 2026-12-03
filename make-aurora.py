@@ -313,6 +313,7 @@ def velo(paths, colour=None, name=None):
 # --accent: the one-colour themes take a tinge of the scheme's accent. An icon theme has no colours to mix: every
 # shape in the text colour is drawn once more over itself in the highlight colour, at a third of its strength, which
 # reads as the text colour tinged by the accent (and follows a new accent as it follows a new scheme).
+# (Breeze NG's settings switch the same tinge on and off in the installed files: the group's marker is theirs to find)
 ACCENT = "--accent" in sys.argv
 MONO_ACCENT = MONO.replace("</style>", " .ColorScheme-Highlight { color:#6ea8ff; }</style>")
 
@@ -323,7 +324,7 @@ def tinge(text):
     if not shapes:
         return text
     copies = "".join(shape.replace('class="ColorScheme-Text"', 'class="ColorScheme-Highlight"') for shape in shapes)
-    return text.replace("</svg>", f'<g opacity="0.35">{copies}</g></svg>').replace(MONO, MONO_ACCENT)
+    return text.replace("</svg>", f'<g opacity="0.35" data-ng-tinge="1">{copies}</g></svg>').replace(MONO, MONO_ACCENT)
 
 
 STYLES = {

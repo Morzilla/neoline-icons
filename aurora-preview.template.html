@@ -1,5 +1,9 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Temi Icone Aurora</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: a header with the two switches (tratto, vetro scuro o chiaro), then one Aurora board with the icons by context. */
@@ -11,7 +15,8 @@
   :root:not([data-theme="light"]) { --bg: #16181e; --fg: #e4e7f0; --muted: #9aa1b5; --line: #2c303b; --chip: #1f222b; --accent: #8f9dff; --on-accent: #12141a; color-scheme: dark; }
 }
 :root[data-theme="dark"] { --bg: #16181e; --fg: #e4e7f0; --muted: #9aa1b5; --line: #2c303b; --chip: #1f222b; --accent: #8f9dff; --on-accent: #12141a; color-scheme: dark; }
-body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.5; }
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 14px; background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.5; }
 .wrap { max-width: 1100px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
 h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 4px; }
 h2 { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; margin: 0; opacity: .7; }
@@ -34,6 +39,8 @@ figure { margin: 0; padding: 10px 4px 7px; border-radius: 10px; display: flex; f
 figure svg { width: 36px; height: 36px; }
 figcaption { font-size: .62rem; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header>
@@ -85,3 +92,5 @@ for (const b of document.getElementById("glass").children) {
 }
 show();
 </script>
+</body>
+</html>

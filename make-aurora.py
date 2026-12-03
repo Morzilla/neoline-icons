@@ -73,10 +73,11 @@ def _arc_points(x0, y0, rx, ry, phi, large, sweep, x1, y1):
     return points
 
 
-def bbox(d):
+def bbox(d, parts=False):
     tokens = re.findall(r"[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?", d)
     counts = {"m": 2, "l": 2, "h": 1, "v": 1, "c": 6, "s": 4, "q": 4, "t": 2, "a": 7}
     xs, ys = [], []
+    starts = [] # where each subpath begins in xs/ys
     x = y = sx = sy = 0.0
     i, cmd = 0, None
     while i < len(tokens):
@@ -98,6 +99,8 @@ def bbox(d):
         i += n
         rel = cmd.islower()
         low = cmd.lower()
+        if low == "m":
+            starts.append(len(xs))
         if low == "h":
             x = x + a[0] if rel else a[0]
         elif low == "v":
@@ -120,12 +123,37 @@ def bbox(d):
             sx, sy = x, y
             cmd = "l" if rel else "L"
     if not xs:
-        return (0, 0, 0, 0)
+        return [] if parts else (0, 0, 0, 0)
+    if parts:
+        # one box for each subpath: a path of two small squares far apart is not one large shape
+        ends = starts[1:] + [len(xs)]
+        return [(min(xs[a:b]), min(ys[a:b]), max(xs[a:b]), max(ys[a:b])) for a, b in zip(starts, ends) if b > a]
     return (min(xs), min(ys), max(xs), max(ys))
 
 
 def closed(d):
     return "z" in d.lower()
+
+
+def find_body(paths):
+    """The body of a drawing: the closed path with the largest single shape, and the boxes of its shapes. A path of
+    several small shapes far apart (two handles of a curve) is not a body, however large the box round them all:
+    taken for one, the lines between them were cut out of nothing and the icon lost them."""
+    best, largest, shapes = None, 0, []
+    for k, d in enumerate(paths):
+        if not closed(d):
+            continue
+        parts = bbox(d, True)
+        area = max([(b[2] - b[0]) * (b[3] - b[1]) for b in parts], default=0)
+        if area > largest:
+            best, largest, shapes = k, area, parts
+    if largest < 60:
+        return None, []
+    return best, [b for b in shapes if (b[2] - b[0]) * (b[3] - b[1]) >= 20]
+
+
+def on_body(c, shapes):
+    return any(c[0] >= b[0] - 0.6 and c[1] >= b[1] - 0.6 and c[2] <= b[2] + 0.6 and c[3] <= b[3] + 0.6 for b in shapes)
 
 
 def mix(colour, other, amount):
@@ -177,19 +205,17 @@ def gemma(paths, colour, name=None):
         body, inside, outside = BODIES[name]
         return HEAD + defs + "".join(beside(d, False) for d in outside) + body_of(body) + "".join(on(d) for d in inside) + "</svg>\n"
     boxes = [bbox(d) for d in paths]
-    areas = [(b[2] - b[0]) * (b[3] - b[1]) if closed(d) else 0 for d, b in zip(paths, boxes)]
-    best = max(range(len(paths)), key=lambda k: areas[k])
-    if areas[best] < 60:
+    best, shapes = find_body(paths)
+    if best is None:
         # no body: lines in the colour of the kind, the small closed shapes filled
         return HEAD + defs + "".join(beside(N.soften(d), closed(d)) for d in paths) + "</svg>\n"
-    b = boxes[best]
     out = body_of(N.soften(paths[best]))
     before = ""
     for k, d in enumerate(paths):
         if k == best:
             continue
         c = boxes[k]
-        inside = c[0] >= b[0] - 0.6 and c[1] >= b[1] - 0.6 and c[2] <= b[2] + 0.6 and c[3] <= b[3] + 0.6
+        inside = on_body(c, shapes)
         if inside:
             out += on(N.soften(d))
         else:
@@ -201,24 +227,31 @@ def gemma(paths, colour, name=None):
 _mask = 0
 
 
+# drawings whose largest closed shape is not a body to fill (found by drawing every detail over its body and looking
+# for those that fall off it): all lines
+NO_BODY = set()
+# details that the boxes take for "on the body" and are not (the same audit): the baseline under the pencil
+OFF_BODY = {"edit-rename": {0}}
+
+
 def _parts(paths, name):
     """The body of a drawing, its details that lie on the body and those beside it (soft paths)."""
+    if name in NO_BODY:
+        return None, [], [(N.soften(d), closed(d)) for d in paths]
     if name in BODIES:
         body, inside, outside = BODIES[name]
         # (a closed detail given by hand is cut out whole)
         return body, [(d, closed(d), 1 if closed(d) else 0) for d in inside], [(d, closed(d)) for d in outside]
     boxes = [bbox(d) for d in paths]
-    areas = [(b[2] - b[0]) * (b[3] - b[1]) if closed(d) else 0 for d, b in zip(paths, boxes)]
-    best = max(range(len(paths)), key=lambda k: areas[k])
-    if areas[best] < 60:
+    best, shapes = find_body(paths)
+    if best is None:
         return None, [], [(N.soften(d), closed(d)) for d in paths]
-    b = boxes[best]
     inside, outside = [], []
     for k, d in enumerate(paths):
         if k == best:
             continue
         c = boxes[k]
-        if c[0] >= b[0] - 0.6 and c[1] >= b[1] - 0.6 and c[2] <= b[2] + 0.6 and c[3] <= b[3] + 0.6:
+        if on_body(c, shapes) and k not in OFF_BODY.get(name, ()):
             inside.append((N.soften(d), closed(d), (c[2] - c[0]) * (c[3] - c[1])))
         else:
             outside.append((N.soften(d), closed(d)))

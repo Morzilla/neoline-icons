@@ -376,7 +376,14 @@ def build(theme):
         write(os.path.join(out, "scalable", "apps", name + ".svg"), text)
         sheet.append(("apps", name, text))
     for name, (drawing, kind) in N.PREFS.items():
-        text = draw(drawing, N.KINDS[kind])
+        if render in (pieno, velo):
+            # (2026-12-03: System Settings' own icons as lines in the filled themes too. A sidebar of thirty filled
+            # shapes, one a row beside its label, read as heavy and bold; the same list in line icons, as Discover's
+            # categories fall back to, did not)
+            text = mono(N.P[drawing], 1.5)
+            text = tinge(text) if ACCENT else text
+        else:
+            text = draw(drawing, N.KINDS[kind])
         write(os.path.join(out, "scalable", "preferences", name + ".svg"), text)
         sheet.append(("preferences", name, text))
     for name, (paths, extra) in N.STATUS.items():

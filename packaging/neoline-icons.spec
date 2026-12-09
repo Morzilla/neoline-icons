@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      4631bb831ed542eef8cb65350d6feb2aaf105197
+%global commit      51251151408abce1cfe7dc9237e943dc6cd1d8e7
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202612032106
+%global snapdate    202612091109
 
 Name:           neoline-icons
 Version:        1.0^%{snapdate}git%{shortcommit}

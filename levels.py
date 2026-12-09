@@ -17,6 +17,7 @@ HEAD = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="
 STYLE = '<defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text { color:#dfdfdf; }</style></defs>'
 INK = 'class="ColorScheme-Text"'
 ROUND = 'stroke-linecap="round" stroke-linejoin="round"'
+LOW = "#e5484d"  # the battery at 10 % or less, not charging (asked for, 2026-12-09)
 OFF = 0.3  # how much of a part that is "off" still shows, where the icon would not be told without it (the Wi-Fi's arcs)
 
 
@@ -92,7 +93,10 @@ def battery(percent, filled, width, charging=False, missing=False):
         # no battery there: a cross in its case
         return _svg(body + _line("M9 10.2l4 3.6M13 10.2l-4 3.6", max(1.5, width)), defs)
     if not charging:
-        return _svg(body, defs)
+        # (nearly flat and not charging: the whole battery in red. A colour of its own, not the scheme's text colour:
+        # the shapes lose the class that follows the scheme, and the tinge of the accent that goes with it)
+        text = _svg(body, defs)
+        return text.replace("currentColor", LOW).replace(" " + INK, "") if percent <= 10 else text
     # charging: a bolt over it, with a clear rim round it so that it reads on a full battery as on an empty one
     defs += (f'<mask id="bolt" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/>'
              f'<path d="{BOLT}" fill="#000" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/></mask>')

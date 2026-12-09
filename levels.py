@@ -18,6 +18,7 @@ STYLE = '<defs><style type="text/css" id="current-color-scheme">.ColorScheme-Tex
 INK = 'class="ColorScheme-Text"'
 ROUND = 'stroke-linecap="round" stroke-linejoin="round"'
 LOW = "#e5484d"  # the battery at 10 % or less, not charging (asked for, 2026-12-09)
+LOW_CHARGING = "#f08a2e"  # the same, while charging
 OFF = 0.3  # how much of a part that is "off" still shows, where the icon would not be told without it (the Wi-Fi's arcs)
 
 
@@ -100,7 +101,9 @@ def battery(percent, filled, width, charging=False, missing=False):
     # charging: a bolt over it, with a clear rim round it so that it reads on a full battery as on an empty one
     defs += (f'<mask id="bolt" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/>'
              f'<path d="{BOLT}" fill="#000" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/></mask>')
-    return _svg(f'<g mask="url(#bolt)">{body}</g>' + _shape(BOLT, 0.6), defs)
+    text = _svg(f'<g mask="url(#bolt)">{body}</g>' + _shape(BOLT, 0.6), defs)
+    # (nearly flat but charging: orange, between the red of "flat" and the colour of everything else)
+    return text.replace("currentColor", LOW_CHARGING).replace(" " + INK, "") if percent <= 10 else text
 
 
 # ---- the Wi-Fi: a dot and up to three arcs; the arcs the signal does not reach stay, faint

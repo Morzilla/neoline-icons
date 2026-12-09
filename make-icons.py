@@ -13,6 +13,7 @@ import os
 import shutil
 import sys
 
+import levels
 import symbolic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -647,6 +648,12 @@ def build(theme):
         sheet.append(("symbolic", name + "-symbolic", text.replace("currentColor", "#dfdfdf")))
     if missing:
         print(f"{missing} symbolic icons not written: run ./make-icons.py --symbolic (needs inkscape)")
+    # the icons that tell a level (volume, microphone, battery, Wi-Fi): one for each level, under every name the
+    # desktops ask for, with and without "-symbolic" (see levels.py). After the symbolic twins: these take their place
+    for name, text in levels.build(False, 1.7).items():
+        write(os.path.join(OUT, "scalable", "status", name + ".svg"), text)
+        write(os.path.join(OUT, "symbolic", "status", name + "-symbolic.svg"), text)
+        sheet.append(("status", name, text.replace("currentColor", "#dfdfdf")))
     dirs = ["scalable/actions", "scalable/places", "scalable/mimetypes", "scalable/devices", "scalable/apps", "scalable/preferences", "scalable/status",
             "symbolic/actions", "symbolic/places", "symbolic/devices", "symbolic/status"]
     index = ["[Icon Theme]", "Name=" + theme.replace("-", " "), "Comment=Outline icons in the style of the Dolphin NG cards",

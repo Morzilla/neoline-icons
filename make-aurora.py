@@ -397,6 +397,15 @@ def build(theme):
         text = N.symbolic.svg(layers, N.soften, cache, MONO)
         if text is not None:
             write(os.path.join(out, "symbolic", context, name + "-symbolic.svg"), text)
+    # the icons that tell a level (volume, microphone, battery, Wi-Fi), drawn for each level (NeoLine's levels.py):
+    # solid in the filled themes, lines of the theme's own width in the others. After the symbolic twins, whose
+    # places they take under the "-symbolic" names
+    for name, text in N.levels.build(render in (pieno, velo), width).items():
+        if ACCENT and render in (pieno, velo):
+            text = tinge(text)
+        write(os.path.join(out, "scalable", "status", name + ".svg"), text)
+        write(os.path.join(out, "symbolic", "status", name + "-symbolic.svg"), text)
+        sheet.append(("status", name, text))
     dirs = ["scalable/actions", "scalable/places", "scalable/mimetypes", "scalable/devices", "scalable/apps", "scalable/preferences", "scalable/status",
             "symbolic/actions", "symbolic/places", "symbolic/devices", "symbolic/status"]
     contexts = {"actions": "Actions", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "apps": "Applications", "preferences": "Applications", "status": "Status"}

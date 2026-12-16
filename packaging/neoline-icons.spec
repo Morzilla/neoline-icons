@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      2b9f16054d9ca76061d22c33b68d45fe81e5b4a9
+%global commit      70c2c8068c93d157dcfb238825233d0d892fed9b
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202612161244
+%global snapdate    202612161253
 
 Name:           neoline-icons
 Version:        1.0^%{snapdate}git%{shortcommit}
@@ -60,6 +60,9 @@ done
 %{_datadir}/icons/Aurora-Velo
 
 %changelog
+* Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612161253git70c2c80-1
+- NeoLine Accent: both tones from one accent, changed by Breeze NG's settings
+
 * Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612161244git2b9f160-1
 - NeoLine Accent Light and NeoLine Accent Dark: the outlines in one colour, the system tray included
 

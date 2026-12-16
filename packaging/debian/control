@@ -2,7 +2,7 @@ Source: neoline-icons
 Section: x11
 Priority: optional
 Maintainer: Morzilla <3956663+Morzilla@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13)
+Build-Depends: debhelper-compat (= 13), breeze-icon-theme, python3:any
 Standards-Version: 4.7.0
 Homepage: https://github.com/Morzilla/neoline-icons
 Rules-Requires-Root: no
@@ -15,4 +15,5 @@ Description: outline icon theme for KDE Plasma (NeoLine, NeoLine-White, NeoLine-
  NeoLine is a line icon theme made for the NG desktop: application, place,
  mime type, action and symbolic icons drawn with one thin outline. Three
  variants: NeoLine (follows the colour scheme), NeoLine-White and
- NeoLine-Yellow. Icons it does not have fall back on Breeze.
+ NeoLine-Yellow. NeoLine-Accent-Light and NeoLine-Accent-Dark are in one
+ colour, the tray included. Icons it does not have fall back on Breeze.

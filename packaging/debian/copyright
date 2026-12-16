@@ -1,6 +1,9 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: neoline-icons
 Source: https://github.com/Morzilla/neoline-icons
+Comment: the binary package also holds, under NeoLine-Accent-*/breeze, small
+ icons of KDE's Breeze icon theme (LGPL-3.0-or-later), recoloured when the
+ package is built.
 
 Files: *
 Copyright: 2026 Morzilla
@@ -22,3 +25,9 @@ License: MIT
  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
+
+Files: extra/*
+Copyright: 2026 Morzilla
+License: CC0-1.0
+ On Debian systems the full text of the CC0 1.0 Universal licence is in
+ /usr/share/common-licenses/CC0-1.0.

@@ -34,7 +34,7 @@ def tones(accent):
     hue, _, saturation = colorsys.rgb_to_hls(red, green, blue)
     grey = saturation < 0.15  # (an accent with no colour to speak of stays so)
     result = []
-    for lightness, more, least, most in ((0.35, 1.2, 0.45, 0.80), (0.78, 1.5, 0.55, 0.90)):
+    for lightness, more, least, most in ((0.35, 1.2, 0.45, 0.80), (0.87, 1.6, 0.60, 0.95)):
         strength = saturation if grey else min(most, max(least, saturation * more))
         result.append("#" + "".join(f"{round(c * 255):02x}" for c in colorsys.hls_to_rgb(hue, lightness, strength)))
     return result
@@ -103,7 +103,7 @@ def build(OUT, title, colour):
         names.add(file)
     drawn = len(names)
     contexts = []
-    for context in ("actions", "status", "devices", "preferences", "places", "apps"):
+    for context in ("actions", "status", "devices", "preferences", "places", "apps", "categories", "emblems", "mimetypes", "emotes", "applets"):
         target = os.path.join(OUT, "breeze", context)
         os.makedirs(target)
         contexts.append(context)
@@ -119,6 +119,14 @@ def build(OUT, title, colour):
                 with open(os.path.join(target, file), "w") as f:
                     f.write(from_breeze(text, colour))
                 names.add(file)
+    # (the categories of programs, in Discover's side bar and the launcher: Breeze has them in many colours under the
+    # plain name and in one under "-symbolic": the one colour for both)
+    target = os.path.join(OUT, "breeze", "categories")
+    for file in sorted(os.listdir(target)):
+        plain = file.replace("-symbolic.svg", ".svg")
+        if plain != file and plain not in names:
+            shutil.copyfile(os.path.join(target, file), os.path.join(target, plain))
+            names.add(plain)
     with open(os.path.join(OUT, "breeze", "README"), "w") as f:
         f.write("The icons in this folder are KDE's Breeze icons (https://invent.kde.org/frameworks/breeze-icons), licensed under\n"
                 "LGPL-3.0-or-later, recoloured by make-accent.py of NeoLine. They keep that licence.\n")
@@ -129,7 +137,7 @@ def build(OUT, title, colour):
     index = re.sub(r"(?m)^(Directories=.*)$", lambda m: m[1] + "".join(",breeze/" + c for c in contexts), index, count=1)
     index = index.rstrip("\n") + "\n"
     for context in contexts:
-        index += f"\n[breeze/{context}]\nSize=22\nType=Scalable\nMinSize=8\nMaxSize=512\nContext={ {'apps': 'Applications'}.get(context, context.capitalize())}\n"
+        index += f"\n[breeze/{context}]\nSize=22\nType=Scalable\nMinSize=8\nMaxSize=512\nContext={ {'apps': 'Applications', 'mimetypes': 'MimeTypes'}.get(context, context.capitalize())}\n"
     with open(os.path.join(OUT, "index.theme"), "w") as f:
         f.write(index)
     print(drawn, "icons of NeoLine,", len(names) - drawn, "of Breeze ->", OUT)

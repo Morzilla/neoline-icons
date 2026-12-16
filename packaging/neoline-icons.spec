@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      26a19c4bb871218aad455b977b9537e075c83b6f
+%global commit      00579b997ce32507e69b7076931d92c6fcfd8abd
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202612161258
+%global snapdate    202612161911
 
 Name:           neoline-icons
 Version:        1.0^%{snapdate}git%{shortcommit}
@@ -60,6 +60,9 @@ done
 %{_datadir}/icons/Aurora-Velo
 
 %changelog
+* Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612161911git00579b9-1
+- A painter's palette for the colours, a light-dark disc for the look
+
 * Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612161258git26a19c4-1
 - NeoLine Accent: lighter on dark looks; the categories of programs too
 

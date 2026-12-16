@@ -378,6 +378,9 @@ STATUS = {}
 # stood apart from the rest of an outline or one-colour theme. Most are drawings the theme already has, under the
 # names System Settings asks for; the others are drawn here. (name: drawing, kind)
 P.update({
+    "pref-palette": ["M12 3.5a8.5 8.5 0 0 0 0 17c1.500 0 2.200-1 2.200-2.100 0-1.400-1-1.900-1-3 0-1 .8-1.700 1.900-1.700h1.900c2.100 0 3.500-1.500 3.500-3.500C20.500 6.300 16.700 3.500 12 3.500z",
+                     "M7.600 12.300h.01", "M9.400 8.200h.01", "M14.300 7.700h.01"],
+    "pref-look": ["M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z", "M12 3.5v17", "M12 8h6.900M12 12h8.500M12 16h6.900"],
     "pref-keyboard": symbolic.KEYBOARD, "pref-mouse": symbolic.MOUSE, "pref-touchpad": ["M4.5 5.5h15v13h-15z", "M4.5 14h15M12 14v4.5"],
     "pref-bluetooth": symbolic.BLUETOOTH, "pref-wifi": symbolic.WIFI_DOT + [a for arcs in symbolic.WIFI_ARCS for a in arcs],
     "pref-bell": symbolic.BELL, "pref-printer": symbolic.PRINTER, "pref-person": symbolic.PERSON, "pref-people": symbolic.PEOPLE,
@@ -410,7 +413,7 @@ PREFS = {
     "preferences-system-network-connection": ("pref-wifi", "net"), "network-connect": ("pref-wifi", "net"), "network-wireless-hotspot": ("pref-wifi", "net"),
     "preferences-system-network-proxy": ("server", "net"), "preferences-system-network-remote": ("network", "net"),
     "preferences-online-accounts": ("public", "net"), "preferences-system-session-services": ("mail-send", "net"),
-    "preferences-desktop-wallpaper": ("pictures", "img"), "preferences-desktop-color": ("app-palette", "font"), "preferences-desktop-theme-global": ("app-palette", "font"),
+    "preferences-desktop-wallpaper": ("pictures", "img"), "preferences-desktop-color": ("pref-palette", "font"), "preferences-desktop-theme-global": ("pref-look", "font"),
     "preferences-desktop-plasma-theme": ("app-brush", "font"), "preferences-desktop-theme-applications": ("app-brush", "font"),
     "preferences-desktop-theme-windowdecorations": ("window-new", "font"), "preferences-desktop-font": ("file-font", "font"),
     "preferences-desktop-font-installer": ("file-font", "font"), "preferences-desktop-icons": ("view-list-icons", "font"),

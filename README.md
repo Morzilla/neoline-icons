@@ -27,8 +27,8 @@ places and file types come in three variants:
 - **NeoLine White** – places and devices in white, file types in colour
 - **NeoLine Yellow** – places and devices in yellow, file types in colour
 - **NeoLine Accent Light / Accent Dark** – everything in one colour, the accent, deep for light desktops and light for
-  dark ones: tool bars, side bars and the system tray too. Made by `./make-accent.py` (`--light HEX --dark HEX` for
-  another accent, `--out ~/.local/share/icons` to install them); it takes in the small icons of Breeze that NeoLine
+  dark ones: tool bars, side bars and the system tray too. Made by `./make-accent.py` (`--accent HEX` for another
+  accent or `--accent desktop` for yours, `--out ~/.local/share/icons` to install them); it takes in the small icons of Breeze that NeoLine
   does not draw, recoloured (LGPL-3.0-or-later), so these two are in the packages but not in this repository
 
 It also draws the best-known applications (browsers, terminal, editors, chat, media players, office, virtual

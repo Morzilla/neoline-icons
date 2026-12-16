@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Writes NeoLine-Accent-Light and NeoLine-Accent-Dark: NeoLine in one colour, the accent, the icons of the tray included.
 
-    ./make-accent.py                           from ./NeoLine and the Breeze icons installed here, in Breeze NG's blue
-    ./make-accent.py --light HEX --dark HEX    in another accent: deep for the light looks, light for the dark ones
-    ./make-accent.py --out FOLDER              into another folder (~/.local/share/icons)
+    ./make-accent.py                  from ./NeoLine and the Breeze icons installed here, in Breeze NG's blue
+    ./make-accent.py --accent HEX     from another accent; "desktop" for the one this desktop has now
+    ./make-accent.py --out FOLDER     into another folder (~/.local/share/icons)
 
-The colour is written into the files. KDE gives an icon the scheme's text and highlight only, and the highlight is the
+The accent's hue, deeper than the accent itself in the theme for light looks, lighter in the one for dark looks: see
+tones(). The colour is written into the files, and in index.theme (X-NG-Accent) for who has to change it: Breeze NG's
+settings write it again when a new accent is applied there. KDE gives an icon the scheme's text and highlight only, and the highlight is the
 colour under selected text: on a dark scheme a blue too dark for lines (measured 2026-12-16, Breeze NG: #2f4f73).
 
 The small icons NeoLine does not draw would come from Breeze in the text's colour, black among the blue ones (the side
@@ -14,6 +16,7 @@ breeze/: those files are KDE's, LGPL-3.0-or-later (see breeze/README in the them
 in the repository: packages and the installer run this script.
 """
 import argparse
+import colorsys
 import os
 import re
 import shutil
@@ -21,7 +24,47 @@ import shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "NeoLine")
 BREEZE = "/usr/share/icons/breeze"
+DEFAULT = "#4280c0"  # Breeze NG's blue
 KEPT = {"#1b1d20", "#e5484d"}  # the unread mark and its ring keep their colours
+
+
+def tones(accent):
+    """The two colours of an accent: deep for a light look, light for a dark one (as ngIconTones in Breeze NG's settings)."""
+    red, green, blue = (int(accent[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    hue, _, saturation = colorsys.rgb_to_hls(red, green, blue)
+    grey = saturation < 0.15  # (an accent with no colour to speak of stays so)
+    result = []
+    for lightness, more, least, most in ((0.35, 1.2, 0.45, 0.80), (0.78, 1.5, 0.55, 0.90)):
+        strength = saturation if grey else min(most, max(least, saturation * more))
+        result.append("#" + "".join(f"{round(c * 255):02x}" for c in colorsys.hls_to_rgb(hue, lightness, strength)))
+    return result
+
+
+def desktop_accent():
+    """The accent of this desktop: the one that was picked, or the selection of the colour scheme."""
+    found = {}
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    for place in ("kdedefaults/kdeglobals", "kdeglobals"):  # (what a global theme set, then what the user did)
+        group = ""
+        try:
+            with open(os.path.join(config, place), encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("["):
+                        group = line.strip()
+                    elif "=" in line:
+                        key, value = line.strip().split("=", 1)
+                        found[group + key] = value
+        except OSError:
+            pass
+    if "[General]AccentColor" not in found and found.get("[General]ColorScheme", "").startswith("BreezeNG"):
+        return DEFAULT  # (its selection is another blue in the light scheme than in the dark one)
+    for key in ("[General]AccentColor", "[Colors:Selection]BackgroundNormal"):
+        value = found.get(key, "")
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+            return value
+        if re.fullmatch(r"\d+,\d+,\d+(,\d+)?", value):
+            return "#" + "".join(f"{min(255, int(part)):02x}" for part in value.split(",")[:3])
+    return DEFAULT
 
 
 def own(text, colour):
@@ -82,7 +125,7 @@ def build(OUT, title, colour):
     with open(os.path.join(SOURCE, "index.theme")) as f:
         index = f.read()
     index = re.sub(r"(?m)^Name=.*", "Name=" + title, index, count=1)
-    index = re.sub(r"(?m)^Comment=.*", "Comment=Outline icons in one colour, the accent", index, count=1)
+    index = re.sub(r"(?m)^Comment=.*", "Comment=Outline icons in one colour, the accent\nX-NG-Accent=" + colour, index, count=1)
     index = re.sub(r"(?m)^(Directories=.*)$", lambda m: m[1] + "".join(",breeze/" + c for c in contexts), index, count=1)
     index = index.rstrip("\n") + "\n"
     for context in contexts:
@@ -94,13 +137,13 @@ def build(OUT, title, colour):
 
 def main():
     options = argparse.ArgumentParser(description="NeoLine in the accent colour")
-    options.add_argument("--light", default="#25598f", help="the accent on light looks, deep")
-    options.add_argument("--dark", default="#9cc8f2", help="the accent on dark looks, light")
+    options.add_argument("--accent", default=DEFAULT, help="#rrggbb, or desktop for this desktop's own")
     options.add_argument("--out", default=HERE)
     chosen = options.parse_args()
-    for kind, colour in (("Light", chosen.light), ("Dark", chosen.dark)):
-        if not re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
-            options.error(f"not a colour: {colour}")
+    accent = desktop_accent() if chosen.accent == "desktop" else chosen.accent
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
+        options.error(f"not a colour: {accent}")
+    for kind, colour in zip(("Light", "Dark"), tones(accent)):
         build(os.path.join(chosen.out, "NeoLine-Accent-" + kind), "NeoLine Accent " + kind, colour)
 
 

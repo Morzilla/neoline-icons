@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      51251151408abce1cfe7dc9237e943dc6cd1d8e7
+%global commit      2b9f16054d9ca76061d22c33b68d45fe81e5b4a9
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202612091109
+%global snapdate    202612161244
 
 Name:           neoline-icons
 Version:        1.0^%{snapdate}git%{shortcommit}
@@ -60,6 +60,9 @@ done
 %{_datadir}/icons/Aurora-Velo
 
 %changelog
+* Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612161244git2b9f160-1
+- NeoLine Accent Light and NeoLine Accent Dark: the outlines in one colour, the system tray included
+
 * Thu Dec 03 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612032106git4631bb8-1
 - The five Aurora themes (Filo, Vetro, Gemma, Pieno, Velo) beside NeoLine
 - System Settings' icons; an icon for Dolphin NG

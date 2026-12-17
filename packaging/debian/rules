@@ -6,9 +6,10 @@
 
 override_dh_auto_build:
 	python3 make-accent.py
+	python3 make-smooth.py --round 1
 
 override_dh_auto_install:
-	for theme in NeoLine NeoLine-White NeoLine-Yellow Aurora-Filo Aurora-Vetro Aurora-Gemma Aurora-Pieno Aurora-Velo NeoLine-Accent-Light NeoLine-Accent-Dark; do \
+	for theme in NeoLine NeoLine-White NeoLine-Yellow Aurora-Filo Aurora-Vetro Aurora-Gemma Aurora-Pieno Aurora-Velo NeoLine-Accent-Light NeoLine-Accent-Dark NeoLine-Smooth NeoLine-White-Smooth NeoLine-Yellow-Smooth; do \
 	    mkdir -p debian/neoline-icons/usr/share/icons; \
 	    cp -a $$theme debian/neoline-icons/usr/share/icons/; \
 	    sed -i 's/^Inherits=.*/Inherits=breeze-dark,breeze,Adwaita,hicolor/' debian/neoline-icons/usr/share/icons/$$theme/index.theme; \

@@ -31,6 +31,15 @@ places and file types come in three variants:
   accent or `--accent desktop` for yours, `--out ~/.local/share/icons` to install them); it takes in the small icons of Breeze that NeoLine
   does not draw, recoloured (LGPL-3.0-or-later), so these two are in the packages but not in this repository
 
+**Rounder corners.** Every NeoLine and Aurora theme can have its corners rounder, in three steps, the line as thick as
+before. On KDE with [Breeze NG](https://github.com/Morzilla/breeze-ng) it is a choice in its settings (Look › Corners of
+the icons). For the other desktops there are ready-made themes, **NeoLine Smooth**, **NeoLine White Smooth** and **NeoLine
+Yellow Smooth**, in the packages or made by hand:
+
+```
+./make-smooth.py --round 1 --out ~/.local/share/icons    # 1 the mildest, 2, 3 the roundest
+```
+
 It also draws the best-known applications (browsers, terminal, editors, chat, media players, office, virtual
 machines…) as one plain glyph each, in a colour that recalls the program; they keep that colour in every variant.
 
@@ -48,6 +57,7 @@ Everything it does not draw is inherited from Breeze Dark, or from Adwaita where
 ./make-icons.py            # writes the three themes here and installs them in ~/.local/share/icons
 ./make-icons.py --sheet    # also writes preview.html with every icon
 ./make-icons.py --symbolic # after changing a symbolic drawing in symbolic.py: turns the strokes into filled shapes (needs inkscape)
+./make-smooth.py --table   # after changing any drawing: works out its rounder corners again (needs inkscape); then ./make-icons.py and ./make-aurora.py
 ```
 
 The installer of the NG desktop also sets the theme up, next to [Breeze NG](https://github.com/Morzilla/breeze-ng)

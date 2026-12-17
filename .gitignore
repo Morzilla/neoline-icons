@@ -2,3 +2,9 @@ preview.html
 __pycache__/
 NeoLine-Accent-*/
 __pycache__/
+
+# what inkscape worked out for make-smooth.py --table (a few seconds to do again)
+symbolic-paths-*.json
+NeoLine-Smooth/
+NeoLine-White-Smooth/
+NeoLine-Yellow-Smooth/

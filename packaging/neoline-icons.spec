@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      00579b997ce32507e69b7076931d92c6fcfd8abd
+%global commit      ebde342a9fb28a237ad1313e8824165d85106baf
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202612161911
+%global snapdate    202612171955
 
 Name:           neoline-icons
 Version:        1.0^%{snapdate}git%{shortcommit}
@@ -66,6 +66,9 @@ done
 %{_datadir}/icons/Aurora-Velo
 
 %changelog
+* Thu Dec 17 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612171955gitebde342-1
+- Rounder corners in three steps: NeoLine Smooth, White Smooth and Yellow Smooth; every theme ready for the choice in Breeze NG's settings
+
 * Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612161911git00579b9-1
 - A painter's palette for the colours, a light-dark disc for the look
 

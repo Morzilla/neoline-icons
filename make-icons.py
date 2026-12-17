@@ -14,6 +14,7 @@ import shutil
 import sys
 
 import levels
+import smooth
 import symbolic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -665,7 +666,10 @@ def build(theme):
     for d in dirs:
         index += [f"[{d}]", "Size=16" if d.startswith("symbolic/") else "Size=24", "Type=Scalable", "MinSize=8", "MaxSize=512", "Context=" + {"mimetypes": "MimeTypes", "apps": "Applications", "preferences": "Applications"}.get(d.split("/")[1], d.split("/")[1].capitalize()), ""]
     write(os.path.join(OUT, "index.theme"), "\n".join(index))
+    # the shapes for rounder corners (make-smooth.py), in each theme: Breeze NG's settings look for them beside the icons
+    shutil.copyfile(smooth.TABLE, os.path.join(OUT, "round.json"))
 
+    corners = smooth.step_of(INSTALL)  # (the corners chosen in Breeze NG's settings stay when the theme is installed again)
     if os.path.islink(INSTALL) or os.path.isdir(INSTALL):
         if os.path.islink(INSTALL):
             os.unlink(INSTALL)
@@ -678,6 +682,8 @@ def build(theme):
         text = f.read().replace("Inherits=" + ",".join(PORTABLE_INHERITS), "Inherits=" + ",".join(inherits()))
     with open(local, "w") as f:
         f.write(text)
+    if corners:
+        smooth.round_theme(INSTALL, corners)
     print(f"{len(sheet)} icons -> {OUT} and {INSTALL}")
 
     if "--sheet" in sys.argv and theme == "NeoLine":

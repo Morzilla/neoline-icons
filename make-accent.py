@@ -21,6 +21,8 @@ import os
 import re
 import shutil
 
+import smooth
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "NeoLine")
 BREEZE = "/usr/share/icons/breeze"
@@ -80,6 +82,7 @@ def from_breeze(text, colour):
 
 
 def build(OUT, title, colour):
+    corners = smooth.step_of(OUT)  # (the corners chosen in Breeze NG's settings stay when the theme is made again)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     names = set()
@@ -140,6 +143,9 @@ def build(OUT, title, colour):
         index += f"\n[breeze/{context}]\nSize=22\nType=Scalable\nMinSize=8\nMaxSize=512\nContext={ {'apps': 'Applications', 'mimetypes': 'MimeTypes'}.get(context, context.capitalize())}\n"
     with open(os.path.join(OUT, "index.theme"), "w") as f:
         f.write(index)
+    shutil.copyfile(smooth.TABLE, os.path.join(OUT, "round.json"))  # (for rounder corners: make-smooth.py)
+    if corners:
+        smooth.round_theme(OUT, corners)
     print(drawn, "icons of NeoLine,", len(names) - drawn, "of Breeze ->", OUT)
 
 

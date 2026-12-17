@@ -415,12 +415,16 @@ def build(theme):
         index += [f"[{d}]", "Size=16" if d.startswith("symbolic/") else "Size=24", "Type=Scalable", "MinSize=8", "MaxSize=512",
                   "Context=" + contexts[d.split("/")[1]], ""]
     write(os.path.join(out, "index.theme"), "\n".join(index))
+    shutil.copyfile(N.smooth.TABLE, os.path.join(out, "round.json"))  # (for rounder corners: make-smooth.py)
     install = os.path.expanduser("~/.local/share/icons/" + theme)
+    corners = N.smooth.step_of(install)  # (the corners chosen in Breeze NG's settings stay when the theme is installed again)
     if os.path.islink(install):
         os.unlink(install)
     elif os.path.isdir(install):
         shutil.rmtree(install)
     shutil.copytree(out, install)
+    if corners:
+        N.smooth.round_theme(install, corners)
     print(f"{len(sheet)} icons -> {out} and {install}")
     return sheet
 

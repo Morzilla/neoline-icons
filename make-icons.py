@@ -194,6 +194,7 @@ PLACES = {
     "smartphone": ("phone", "disk"), "phone": ("phone", "disk"), "computer": ("desktop", "disk"), "folder-favorites": ("rating", "dir"),
     "folder-tar": ("file-archive", "arc"), "folder-script": ("file-script", "code"), "folder-code": ("file-code", "code"),
     "folder-text": ("file-text", "dir"), "folder-print": ("documents", "dir"),
+    "folder-temp": ("folder", "dir"), "folder-temporary": ("folder", "dir"),
 }
 MIMES = {
     "image-x-generic": ("file-image", "img"), "image-png": ("file-image", "img"), "image-jpeg": ("file-image", "img"),
@@ -398,6 +399,10 @@ P.update({
     "pref-tablet": ["M5.5 3.5h13v17h-13z", "M11 17.5h2"],
     "pref-update": ["M12 4v10", "m8 10 4 4 4-4", "M5 19.5h14"],
     "pref-spelling": ["M4 15l4-10 4 10M5.5 11.5h5", "m13 16 3 3 5-6"],
+    # (2026-12-18: names KDE's settings dialogs use that came from Breeze, in its colours: Konsole's "Memory" and
+    # "Tab bar" pages)
+    "pref-memory": ["M3.5 7.5h17v9h-17z", "M6.5 10.5h3v3h-3zM10.5 10.5h3v3h-3zM14.5 10.5h3v3h-3z", "M7 16.5v2M11 16.5v2M15 16.5v2M18 16.5v2"],
+    "pref-tabs": ["M3.5 9.5h17v10h-17z", "M3.5 9.5v-4h7v4", "M10.5 6.5h5v3"],
 })
 PREFS = {
     "preferences-desktop-keyboard": ("pref-keyboard", "disk"), "input-keyboard": ("pref-keyboard", "disk"), "input-keyboard-virtual": ("pref-keyboard", "disk"),
@@ -430,6 +435,7 @@ PREFS = {
     "preferences-desktop-user": ("pref-person", "dir"), "preferences-system-users": ("pref-people", "dir"), "preferences-desktop-user-password": ("pref-lock", "key"),
     "preferences-security": ("pref-shield", "key"), "preferences-system-login": ("pref-logout", "text"), "system-log-out": ("pref-logout", "text"),
     "preferences-system-power-management": ("pref-energy", "key"), "redshift-status-on": ("pref-energy", "key"),
+    "memory": ("pref-memory", "disk"), "preferences-tabs": ("pref-tabs", "dir"),
     "system-software-update": ("pref-update", "sheet"), "applications-all": ("view-grid", "dir"), "lighttable": ("pictures", "img"), "ktip": ("help-about", "key"),
 }
 for prefix in ("org.telegram.desktop", "telegram", "snap.telegram.desktop."):

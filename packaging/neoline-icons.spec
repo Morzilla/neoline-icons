@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      ebde342a9fb28a237ad1313e8824165d85106baf
+%global commit      0661dcf9a608f83270a59cb73c39a8f35a11fcff
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202612171955
+%global snapdate    202612201720
 
 Name:           neoline-icons
 Version:        1.0^%{snapdate}git%{shortcommit}
@@ -66,6 +66,9 @@ done
 %{_datadir}/icons/Aurora-Velo
 
 %changelog
+* Sun Dec 20 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612201720git0661dcf-1
+- Icons for memory, preferences-tabs and folder-temp (Konsole's settings pages)
+
 * Thu Dec 17 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 1.0^202612171955gitebde342-1
 - Rounder corners in three steps: NeoLine Smooth, White Smooth and Yellow Smooth; every theme ready for the choice in Breeze NG's settings
 
